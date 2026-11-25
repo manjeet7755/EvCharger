@@ -1,68 +1,70 @@
-<html>
-    <head>
-        <title>Login</title>
-        <link rel="stylesheet" href="login_page.css">
-    </head>
-    <body>
-        <div class="form">
-            <div class="cont">
-              <h1 class="head">Welcome Back</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EVCharge - Login</title>
+    <link rel="stylesheet" href="login_page.css">
+</head>
+<body>
+    <div class="form">
+        <div class="cont">
+            <h1 class="head">Welcome Back</h1>
             <p>Login to continue into your account</p>
 
-       <!-- email/phone input -->
-            <div class="email">
-                <p>Email</p>
-                <input class="emai" type="text" placeholder="abc@gmail.com">
-            </div>
+            <form id="loginForm">
+                <div class="email">
+                    <p>Email</p>
+                    <input id="loginEmail" class="emai" type="email" placeholder="manjeet@example.com" required>
+                </div>
 
-             <!-- password input -->
-            <div class="pass">
-                 <p>Password</p>
-                 <input class="pass" type="password" placeholder="Enter your password">
-                 
-            </div>
+                <div class="pass">
+                    <p>Password</p>
+                    <input id="loginPass" class="pass" type="password" placeholder="Enter your password" required>
+                </div>
 
-             <!-- options-->
-              <div class="options">
-                 
-                <input  type="checkbox"> <span>Remeber me</span>
-                <a class="forgot" href="forgot_pass.html">Forgot Password</a>
-              </div>
+                <div class="options">
+                    <label><input type="checkbox"> <span>Remember me</span></label>
+                    <a class="forgot" href="forgot_pass.html">Forgot Password</a>
+                </div>
 
+                <button type="submit" class="logBut">Log in</button>
+            </form>
 
-
-               <!-- Login button-->
-              <button  class="logBut">Log in</button>
-
-              <div class="divider">
-                <span>
-                </span>
-                <p>or continue with</p>
+            <div class="divider">
                 <span></span>
-              </div>
-              
-                <!-- other login options-->
-
-                <div class="other">
-                        <div>
-                      <button class="google"><img class="goog" src="photos/google.png" alt="">Google</button>
-                    </div>
-                <div>
-                       <button class="apple"><img class="app" src="photos/apple.png" alt="">Apple</button>
-                </div>
-
-                </div>
-                
-                <div class="end">
-                   
-                   <p>Dont have an account ? <a class="sig" href="signup.html">Sign up</a></p>
-                 <a href="Home.html"><button class="Homebtn">Home</button></a>
-                </div>
-                
-                
+                <p>or quick demo login</p>
+                <span></span>
             </div>
-            
 
+            <div class="other" style="display:flex; gap:10px; margin-bottom:20px;">
+                <button type="button" class="google" style="width:50%; font-size:14px;" onclick="quickDemo('customer@example.com', 'customer')">
+                    🚗 Demo Customer
+                </button>
+                <button type="button" class="apple" style="width:50%; font-size:14px; margin-bottom:0;" onclick="quickDemo('manjeet@example.com', 'owner')">
+                    ⚡ Demo Host Owner
+                </button>
+            </div>
+
+            <div class="end">
+                <p>Don't have an account? <a class="sig" href="signup.html">Sign up</a></p>
+                <a href="Home.html"><button type="button" class="Homebtn" style="margin-top:10px; padding:8px 18px;">Home</button></a>
+            </div>
         </div>
-    </body>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            loginUser(email);
+            window.location.href = 'Wallet.html';
+        });
+
+        function quickDemo(email, role) {
+            loginUser(email, role);
+            window.location.href = 'Wallet.html';
+        }
+    </script>
+</body>
 </html>

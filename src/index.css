@@ -77,4 +77,35 @@ body {
     linear-gradient(to right, rgba(33, 68, 56, 0.15) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(33, 68, 56, 0.15) 1px, transparent 1px);
 }
+/* EVCharge Leaflet Markers */
 
+.ev-map-marker-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.ev-map-marker {
+  width: 40px;
+  height: 40px;
+  background: #0D2921;
+  border: 2px solid #20D995;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #20D995;
+  font-size: 18px;
+  box-shadow: 0 0 15px rgba(32, 217, 149, 0.4);
+  transition: transform 0.2s ease;
+}
+
+.ev-map-marker:hover {
+  transform: scale(1.15);
+}
+
+.ev-map-marker-selected {
+  background: #20D995;
+  color: #061A15;
+  border: 3px solid white;
+  box-shadow: 0 0 20px rgba(32, 217, 149, 0.8);
+}

@@ -1,63 +1,69 @@
-<html>
-    <head>
-        <title>Sign up</title>
-        <link rel="stylesheet" href="signup.css">
-    </head>
-    <body>
-        <div class="form">
-           <div class="one">
-             
-             <div class="headd">
-            <h1 class="head">
-                Sign up
-            </h1>
-            <p>Sign up  to create account </p>
-           </div>
-           
-           
-           <div class="cred">
-            <input class="first" type="text" placeholder="First name">
-            <input class="second" type="text" placeholder="Last name">
-           </div>
-           
-           
-           <div>
-               <p class="e">Email</p>
-               <input class="mail" type="text" placeholder="abc@gmail.com">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EVCharge - Sign up</title>
+    <link rel="stylesheet" href="signup.css">
+</head>
+<body>
+    <div class="form">
+        <div class="one">
+            <div class="headd">
+                <h1 class="head">Sign up</h1>
+                <p>Create your EVCharge account</p>
+            </div>
 
-           </div>
-              
+            <form id="signupForm">
+                <div class="cred">
+                    <input id="firstName" class="first" type="text" placeholder="First name" required>
+                    <input id="lastName" class="second" type="text" placeholder="Last name" required>
+                </div>
 
-           <div>
-            <p class="p">Password</p>
-            <input class="pass" type="password" >
+                <div>
+                    <p class="e">Email</p>
+                    <input id="signupEmail" class="mail" type="email" placeholder="abc@gmail.com" required>
+                </div>
 
-           </div>
-            
-           <button class="sign">Sign in </button>    
-            
-           <div class="divider">
-                <span>
-                </span>
-                <p>or continue with</p>
-                <span></span>
-              </div>
+                <div>
+                    <p class="p">Account Role</p>
+                    <select id="signupRole" class="mail" style="background:#0b221a; color:white; padding:10px; border-radius:8px; width:100%;">
+                        <option value="customer">EV Driver (Customer - Earn Rewards)</option>
+                        <option value="owner">Charger Host (Owner - Earn Money)</option>
+                    </select>
+                </div>
 
+                <div>
+                    <p class="p">Password</p>
+                    <input id="signupPass" class="pass" type="password" placeholder="Create password" required>
+                </div>
 
-           <div class="google">
-            <button class="googbtn"><img class="goog" src="photos/google.png" alt="">Google</button>
-           </div>
+                <button type="submit" class="sign">Create Account</button>
+            </form>
 
-           <div class="apple">
-            <button class="appbtn"><img class="app" src="photos/apple.png" alt="">Apple</button>
-           </div>
-          <div class="end">
-            <p>Already have an account? <a class="login" href="loginpage.html">Login</a></p>
-            <a href="Home.html"><button class="Homebtn">Home</button></a>
-          </div>
-           </div>
-           
-           
+            <div class="end" style="margin-top:20px;">
+                <p>Already have an account? <a class="login" href="loginpage.html">Login</a></p>
+                <a href="Home.html"><button type="button" class="Homebtn">Home</button></a>
+            </div>
         </div>
-    </body>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Pre-select owner role if redirected from "Become a Charger Host"
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('role') === 'owner') {
+            document.getElementById('signupRole').value = 'owner';
+        }
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fullName = `${document.getElementById('firstName').value} ${document.getElementById('lastName').value}`;
+            const email = document.getElementById('signupEmail').value;
+            const role = document.getElementById('signupRole').value;
+
+            loginUser(email, role, fullName);
+            window.location.href = 'Wallet.html';
+        });
+    </script>
+</body>
 </html>

@@ -2,11 +2,11 @@
 
 > A smart EV charging platform that helps EV users **find, book, navigate to, and pay for charging stations**, while enabling verified private charger owners to share their chargers with the EV community.
 
-![Status](https://img.shields.io/badge/status-in--development-orange)
-![Backend](https://img.shields.io/badge/backend-Spring%20Boot-green)
-![Frontend](https://img.shields.io/badge/frontend-React-blue)
+![React](https://img.shields.io/badge/frontend-React-blue)
+![Node.js](https://img.shields.io/badge/backend-Node.js-green)
+![Express](https://img.shields.io/badge/framework-Express-black)
+![Supabase](https://img.shields.io/badge/database-Supabase-3ECF8E)
 ![AI](https://img.shields.io/badge/AI-Python%20%7C%20ML-purple)
-![Database](https://img.shields.io/badge/database-MySQL-blue)
 
 ---
 

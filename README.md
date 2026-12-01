@@ -68,7 +68,7 @@ The platform also uses **AI/ML** to provide smarter charger recommendations, bat
                          │
                          ▼
                 ┌──────────────────┐
-                │   Spring Boot    │
+                │       
                 │    REST API      │
                 └────────┬─────────┘
                          │
@@ -79,7 +79,7 @@ The platform also uses **AI/ML** to provide smarter charger recommendations, bat
              └───────────┼───────────┘
                          ▼
                    ┌──────────┐
-                   │  MySQL   │
+                   │  Supabase  │
                    └────┬─────┘
                         │
                         ▼
@@ -96,9 +96,9 @@ The platform also uses **AI/ML** to provide smarter charger recommendations, bat
 | Layer        | Technology                    |
 | ------------ | ----------------------------- |
 | Frontend     | React.js / Next.js            |
-| Backend      | Java, Spring Boot             |
-| Security     | Spring Security, JWT          |
-| Database     | MySQL                         |
+| Backend      | Javascript , ERN                |
+| Security     |  Security, JWT          |
+| Database     | PostgressSQL                       |
 | AI/ML        | Python, Scikit-learn, XGBoost |
 | AI API       | FastAPI                       |
 | Maps         | Google Maps / Mapbox          |
@@ -177,7 +177,7 @@ smart-ev-charging/
 │
 ├── frontend/          # React application
 │
-├── backend/           # Spring Boot application
+├── backend/           # SERN application
 │
 ├── ai-service/        # Python ML service
 │
@@ -192,7 +192,7 @@ smart-ev-charging/
 
 * [x] Project planning
 * [ ] Database design
-* [ ] Spring Boot backend
+* [ ] SERN backend
 * [ ] User authentication
 * [ ] Vehicle management
 * [ ] Charger management

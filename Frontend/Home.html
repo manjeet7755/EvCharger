@@ -4,25 +4,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartCharge - Home</title>
+    <title>EVCharge - Home</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-     <header>
+    <header style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:20px;">
+    <div>
+        <h2>⚡ EVCharge</h2>
+    </div>
+
+    <nav style="display:flex; gap:20px;">
+        <a href="Home.html">Home</a>
+        
+        <a href="about.html">About</a>
+       
+    </nav>
+
+    <div id="navAuthActions">
+        <a href="loginpage.html">Log in</a>
+        <a href="signup.html">Get Started</a>
+    </div>
+</header>
+    <!-- <header>
         <div>
-            <h2>⚡ EvCharge</h2>
+            <h2>⚡ EVCharge</h2>
         </div>
         <nav>
-            <a href="index.html">Home</a>
-            <a href="#">Find Chargers</a>
+            <a href="Home.html">Home</a>
+            <a href="map.html">Find Chargers</a>
             <a href="about.html">About</a>
+            <a href="Wallet.html">My Wallet</a>
+            <a href="Profile.html">Profile</a>
         </nav>
-        <div>
+        <div id="navAuthActions">
             <a href="loginpage.html">Log in</a>
             <a href="signup.html">Get Started</a>
         </div>
-    </header>
+    </header> -->
     <main>
         <section>
             <p>● India's peer-to-peer charging network</p>
@@ -34,15 +53,15 @@
                 while it's idle.
             </p>
             <div>
-                <button>
+                <button onclick="window.location.href='map.html'">
                     📍 Find a Charger →
                 </button>
-                <button>
+                <button onclick="handleBecomeHost()">
                     🔌 Become a Charger Host
                 </button>
             </div>
             <section>
-                <form>
+                <form id="homeSearchForm">
                     <label for="location">
                         📍 Location
                     </label>
@@ -50,28 +69,17 @@
                         type="text"
                         id="location"
                         name="location"
-                        placeholder="Enter location"
+                        placeholder="Enter location (e.g. Pari Chowk)"
                     >
                     <label for="connector">
                         🔌 Connector
                     </label>
 
                     <select id="connector" name="connector">
-                        <option value="any">
-                            Any connector
-                        </option>
-                        <option value="ccs">
-                            CCS
-                        </option>
-                        <option value="chademo">
-                            CHAdeMO
-                        </option>
-                        <option value="type2">
-                            Type 2
-                        </option>
-                        <option value="type1">
-                            Type 1
-                        </option>
+                        <option value="ALL">Any connector</option>
+                        <option value="CCS2">CCS2</option>
+                        <option value="CHAdeMO">CHAdeMO</option>
+                        <option value="Type 2">Type 2</option>
                     </select>
                     <button type="submit">
                         🔍 Search
@@ -99,10 +107,30 @@
         </section>
     </main>
     <footer>
-        <p>
-            All rigths are resersed with me
-        </p>
-
+        <p>© 2026 EVCharge — Smart EV Charging Platform. All rights reserved.</p>
     </footer>
+
+    <script src="auth.js"></script>
+    <script>
+       // syncPublicNavbar();
+
+        document.getElementById('homeSearchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loc = encodeURIComponent(document.getElementById('location').value.trim());
+            const conn = encodeURIComponent(document.getElementById('connector').value);
+            window.location.href = `map.html?location=${loc}&connector=${conn}`;
+        });
+
+        function handleBecomeHost() {
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'signup.html?role=owner';
+            } else {
+                user.role = 'owner';
+                saveUserState(user);
+                window.location.href = 'Profile.html';
+            }
+        }
+    </script>
 </body>
 </html>

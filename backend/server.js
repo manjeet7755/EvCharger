@@ -9,6 +9,7 @@ const chargerRoutes = require('./routes/chargerRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const walletRoutes = require('./routes/walletRoutes');
 const transactionRoutes = require('./routes/transactionRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -42,6 +43,7 @@ app.use('/api/chargers', chargerRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/transactions', transactionRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // 404 route
 app.use((req, res, next) => {

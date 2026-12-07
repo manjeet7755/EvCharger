@@ -11,6 +11,11 @@ const mapDatabaseOrAuthError = (err) => {
     switch (err.code) {
         case '23505':
             return { statusCode: 409, message: 'A record with this value already exists' };
+        case '23P01':
+            return {
+                statusCode: 409,
+                message: err.message || 'Time slot overlaps with an existing reservation'
+            };
         case '23503':
             return { statusCode: 400, message: 'Referenced record does not exist' };
         case '23514':

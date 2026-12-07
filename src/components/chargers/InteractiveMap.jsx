@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle, CircleMarker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -8,6 +8,8 @@ import {
   Navigation,
   Layers,
   ArrowRight,
+  Crosshair,
+  Loader2,
 } from 'lucide-react';
 
 import { Link } from 'react-router-dom';
@@ -39,31 +41,39 @@ const selectedEvIcon = L.divIcon({
   iconAnchor: [22, 22],
 });
 
-// Adjust map when selected charger changes
-function MapUpdater({ selectedCharger }) {
+const MapUpdater = ({ center, zoom }) => {
   const map = useMap();
 
   useEffect(() => {
-    if (!selectedCharger) return;
-
-    const lat = Number(selectedCharger.latitude ?? selectedCharger.lat);
-    const lng = Number(selectedCharger.longitude ?? selectedCharger.lng);
-
-    if (Number.isFinite(lat) && Number.isFinite(lng)) {
-      map.flyTo([lat, lng], Math.max(map.getZoom(), 14), {
-        duration: 1,
-      });
+    if (!center || !Array.isArray(center) || center.length !== 2) {
+      return;
     }
-  }, [selectedCharger, map]);
+
+    const lat = Number(center[0]);
+    const lng = Number(center[1]);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return;
+    }
+
+    map.flyTo([lat, lng], zoom || 13, {
+      animate: true,
+      duration: 1.2,
+    });
+  }, [map, center?.[0], center?.[1], zoom]);
 
   return null;
-}
+};
 
 export default function InteractiveMap({
   chargers = [],
   selectedCharger,
   onSelectCharger,
   onBook,
+  userLocation = null,
+  onLocateMe,
+  locating = false,
+  focusUserTrigger = 0,
 }) {
   const [showSatellite, setShowSatellite] = React.useState(false);
 
@@ -72,29 +82,49 @@ export default function InteractiveMap({
     const lat = Number(charger.latitude ?? charger.lat);
     const lng = Number(charger.longitude ?? charger.lng);
 
-    return Number.isFinite(lat) &&
+    return (
+      Number.isFinite(lat) &&
       Number.isFinite(lng) &&
       lat >= -90 &&
       lat <= 90 &&
       lng >= -180 &&
-      lng <= 180;
+      lng <= 180
+    );
   });
 
-  // Find selected charger coordinates
+  // Determine active focus center (selected charger, or user live location, or default)
   const selectedLat = selectedCharger
     ? Number(selectedCharger.latitude ?? selectedCharger.lat)
     : null;
-
   const selectedLng = selectedCharger
     ? Number(selectedCharger.longitude ?? selectedCharger.lng)
     : null;
+
+  const hasValidSelected = Number.isFinite(selectedLat) && Number.isFinite(selectedLng);
+
+  const [mapCenter, setMapCenter] = React.useState(DEFAULT_CENTER);
+  const [mapZoom, setMapZoom] = React.useState(12);
+
+  useEffect(() => {
+    if (hasValidSelected) {
+      setMapCenter([selectedLat, selectedLng]);
+      setMapZoom(14);
+    }
+  }, [hasValidSelected, selectedLat, selectedLng]);
+
+  useEffect(() => {
+    if (userLocation && Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lng)) {
+      setMapCenter([userLocation.lat, userLocation.lng]);
+      setMapZoom(13);
+    }
+  }, [userLocation?.lat, userLocation?.lng, focusUserTrigger]);
 
   return (
     <div className="relative w-full h-[450px] lg:h-full min-h-[440px] rounded-2xl overflow-hidden border border-[#214438] shadow-card-glow">
 
       {/* Map */}
       <MapContainer
-        center={DEFAULT_CENTER}
+        center={userLocation ? [userLocation.lat, userLocation.lng] : DEFAULT_CENTER}
         zoom={12}
         scrollWheelZoom={true}
         className="w-full h-full"
@@ -113,8 +143,43 @@ export default function InteractiveMap({
           />
         )}
 
-        {/* Automatically focus selected charger */}
-        <MapUpdater selectedCharger={selectedCharger} />
+        {/* Automatically fly to selected charger or live location */}
+        <MapUpdater center={mapCenter} zoom={mapZoom} />
+
+        {/* Live GPS User Location Indicator */}
+        {userLocation && Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lng) && (
+          <>
+            <Circle
+              center={[userLocation.lat, userLocation.lng]}
+              radius={Math.min(Math.max(userLocation.accuracy || 120, 60), 800)}
+              pathOptions={{
+                color: '#38BDF8',
+                fillColor: '#38BDF8',
+                fillOpacity: 0.14,
+                weight: 1,
+              }}
+            />
+            <CircleMarker
+              center={[userLocation.lat, userLocation.lng]}
+              radius={8}
+              pathOptions={{
+                color: '#FFFFFF',
+                fillColor: '#0EA5E9',
+                fillOpacity: 1,
+                weight: 2.5,
+              }}
+            >
+              <Popup>
+                <div style={{ minWidth: '150px' }}>
+                  <strong>Your Live Location</strong>
+                  <div style={{ marginTop: '4px', fontSize: '12px' }}>
+                    {userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}
+                  </div>
+                </div>
+              </Popup>
+            </CircleMarker>
+          </>
+        )}
 
         {/* Charger markers */}
         {validChargers.map((charger) => {
@@ -139,6 +204,12 @@ export default function InteractiveMap({
                   <div style={{ marginTop: '5px' }}>
                     {charger.address}
                   </div>
+
+                  {charger.distance && (
+                    <div style={{ marginTop: '4px', color: '#0DAB75', fontWeight: 'bold' }}>
+                      {charger.distance}
+                    </div>
+                  )}
 
                   <div style={{ marginTop: '5px' }}>
                     {charger.status}
@@ -176,26 +247,48 @@ export default function InteractiveMap({
       </MapContainer>
 
       {/* Top map controls */}
-      <div className="absolute top-4 left-4 right-4 z-[1000] flex items-center justify-between pointer-events-none">
+      <div className="absolute top-4 left-4 right-4 z-[1000] flex items-center justify-between gap-2 pointer-events-none">
 
         {/* Location label */}
         <div className="pointer-events-auto flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#0D2921]/95 border border-[#214438] text-xs font-semibold text-[#F5F7F6] shadow-card-glow">
           <Navigation className="w-3.5 h-3.5 text-[#20D995]" />
-          <span>Charging Stations</span>
+          <span>{userLocation ? 'Live GPS Active' : 'Charging Stations'}</span>
         </div>
 
-        {/* Layer toggle */}
-        <button
-          type="button"
-          onClick={() => setShowSatellite((prev) => !prev)}
-          className="pointer-events-auto flex items-center space-x-2 p-2.5 rounded-xl bg-[#0D2921]/95 border border-[#214438] text-[#A5B8AF] hover:text-[#20D995] transition-colors shadow-card-glow"
-          title="Toggle map layer"
-        >
-          <Layers className="w-4 h-4" />
-          <span className="text-xs font-semibold">
-            {showSatellite ? 'Street Map' : 'Satellite'}
-          </span>
-        </button>
+        <div className="flex items-center space-x-2 pointer-events-auto">
+          {/* Use Live Location button */}
+          {onLocateMe && (
+            <button
+              type="button"
+              onClick={onLocateMe}
+              disabled={locating}
+              className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#0D2921]/95 border border-[#214438] text-[#20D995] hover:border-[#20D995] transition-colors shadow-card-glow disabled:opacity-60"
+              title="Center on live location"
+            >
+              {locating ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Crosshair className="w-4 h-4" />
+              )}
+              <span className="text-xs font-semibold">
+                {locating ? 'Locating...' : 'Near Me'}
+              </span>
+            </button>
+          )}
+
+          {/* Layer toggle */}
+          <button
+            type="button"
+            onClick={() => setShowSatellite((prev) => !prev)}
+            className="flex items-center space-x-2 p-2.5 rounded-xl bg-[#0D2921]/95 border border-[#214438] text-[#A5B8AF] hover:text-[#20D995] transition-colors shadow-card-glow"
+            title="Toggle map layer"
+          >
+            <Layers className="w-4 h-4" />
+            <span className="text-xs font-semibold">
+              {showSatellite ? 'Street Map' : 'Satellite'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Coordinate status */}
